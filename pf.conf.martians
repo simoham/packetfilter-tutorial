@@ -1,0 +1,20 @@
+ext_if="wan"
+dmz_if="dmz"
+lan_if="lan"
+
+block return in log all
+block drop out all
+
+block drop in quick on ! $ext_if inet from any to any
+
+pass inet proto icmp all icmp-type echoreq keep state
+
+pass out quick on $ext_if proto tcp from any to any port = domain flags S/SA keep state
+pass out quick on $ext_if proto tcp from any to any port = ntp flags S/SA keep state
+pass out quick on $ext_if proto tcp from any to any port = smtp flags S/SA keep state
+pass out quick on $ext_if proto tcp from any to any port = http flags S/SA keep state
+pass out quick on $ext_if proto tcp from any to any port = https flags S/SA keep state
+pass out quick on $ext_if proto tcp from any to any port = ftp flags S/SA keep state
+pass out quick on $ext_if proto tcp from any to any port = ssh flags S/SA keep state
+pass out quick on $ext_if proto udp from any to any port = domain keep state
+pass out quick on $ext_if proto udp from any to any port = ntp keep state

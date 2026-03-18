@@ -1,0 +1,15 @@
+wan="wan"
+lan="lan"
+dmz="dmz"
+
+set block-policy drop
+set loginterface egress
+set skip on lo0
+
+nat on $wan from  172.31.0.4 to 192.168.0.117 -> 192.168.0.166
+
+nat on $wan from $lan:network to any -> ($wan)
+nat on $wan from $dmz:network to any ->  192.168.0.134
+
+pass in all
+
