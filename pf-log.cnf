@@ -1,0 +1,36 @@
+wan="wan"
+lan="lan"
+dmz="dmz"
+
+alpinevm="172.31.0.3"
+debianvm="172.31.0.4"
+proxmox="172.31.0.2"
+freebsdvm1="172.31.0.5"
+
+set fingerprints "/etc/pf.os"
+
+set block-policy drop
+set skip on lo0
+set skip on  $dmz
+
+nat on $wan from  172.31.0.4 to 192.168.0.117 -> 192.168.0.166
+
+rdr on $wan proto tcp from any to $wan port 26022 -> $alpinevm port 22
+rdr on $wan proto tcp from any to $wan port 26023 -> $debianvm port 22
+rdr on $wan proto tcp from any to $wan port 26024 -> $freebsdvm1 port 22
+
+rdr on $wan proto tcp from any to $wan port 26025 -> 172.31.0.1 port 22
+rdr on $wan proto tcp from any to $wan port 8006 -> $proxmox port 8006
+
+nat on $wan from $lan:network to any -> ($wan)
+nat on $wan from $dmz:network to any ->  192.168.0.134
+
+block on $wan
+pass out on $wan from any to any
+
+pass in on $wan proto tcp from 192.168.0.119 to $wan port 22
+
+pass in log on $wan proto tcp from any to any port {8006, 9100, 26022, 26023, 26024, 26025}
+
+pass log on $wan from any to ($dmz:network)
+pass on $dmz from any to ($wan:network)
